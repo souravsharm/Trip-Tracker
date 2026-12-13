@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../app.js';
+test('HTTP routes handle independent member selection, database failures and unsafe deletion', async t => {
+  let fail = false;
+  const people = [{id:1,name:'Alice',color:'teal'},{id:2,name:'Bob',color:'blue'}];
+  const db = { async query(sql, args) {
+    if (fail) throw new Error('simulated connection loss');
+    if (sql.includes('FROM users')) return { rows: people };
+    if (sql.includes('FROM visited_countries')) return { rows: [{country_code: args[0] === 1 ? 'AU' : 'IN'}] };
+    return { rows: [] };
+  }};
+  const server = createApp(db).listen(0, '127.0.0.1');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await new Promise(resolve => server.once('listening', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const a = await fetch(url + '/');
+  assert.equal(a.status, 200);
+  assert.match(await a.text(), /data-countries="AU"/);
+  const change = await fetch(url + '/user', {method:'POST',body:new URLSearchParams({user:'2'}),redirect:'manual'});
+  assert.equal(change.status,303);
+  const cookie = change.headers.get('set-cookie').split(';')[0];
+  const b = await fetch(url+'/', {headers:{cookie}});
+  assert.match(await b.text(), /data-countries="IN"/);
+  assert.match(await (await fetch(url+'/')).text(), /data-countries="AU"/);
+  assert.equal((await fetch(url+'/deleteall')).status,405);
+  assert.equal((await fetch(url+'/add',{method:'POST',body:new URLSearchParams({country:'United'})})).status,400);
+  fail = true;
+  assert.equal((await fetch(url+'/')).status,503);
+  assert.equal((await fetch(url+'/readyz')).status,503);
+  assert.equal((await fetch(url+'/healthz')).status,200);
+  fail = false;
+  assert.equal((await fetch(url+'/')).status,200);
+});

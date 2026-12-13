@@ -100,7 +100,7 @@ class DemoTour {
       {
         target: 'button[onclick*="toggleCountryList"]',
         title: '📋 Available Countries List',
-        content: 'Click here to see all 50 countries available in our database. Due to free tier limitations, we can only support the most popular destinations.',
+        content: 'Open the complete destination list to explore countries and territories supported by the tracker.',
         position: 'top',
         action: 'highlight'
       },
