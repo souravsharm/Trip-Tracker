@@ -2,4 +2,3 @@
 .env
 queries*
 solution.js
-package-lock.json

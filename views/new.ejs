@@ -11,12 +11,13 @@
 
 <body>
   <h1>Add a Family Member</h1>
+  <% if (locals.error) { %><p role="alert"><%= error %></p><% } %>
   <form action="/new" method="post">
     <p>What's your name?</p>
-    <input type="text" name="name">
+    <input type="text" name="name" required maxlength="15" aria-label="Member name">
 
     <p>Pick a color:</p>
-    <input type="radio" name="color" id="red" value="red" />
+    <input type="radio" name="color" id="red" value="red" required />
     <label for="red"><span class="red"></span></label>
 
     <input type="radio" name="color" id="green" value="green" />
@@ -31,7 +32,7 @@
     <input type="radio" name="color" id="orange" value="orange" />
     <label for="orange"><span class="orange"></span></label>
 
-    <input type="radio" name="color" id="teal" value="indigo" />
+    <input type="radio" name="color" id="teal" value="teal" />
     <label for="teal"><span class="teal"></span></label>
 
     <input type="radio" name="color" id="blue" value="blue" />
@@ -47,6 +48,7 @@
     <label for="pink"><span class="pink"></span></label>
     <div class="spacer"></div>
     <button type="submit">Add</button>
+    <a href="/">Cancel</a>
   </form>
 </body>
 
